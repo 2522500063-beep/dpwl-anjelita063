@@ -198,4 +198,57 @@ public function ajukantransaksi($kode_sewa)
     }
 }
 
+public function data_sewa()
+{
+    $sewa = $this->load->model('m_shop/Sewa_M');
+    $dt['dtsewa'] = $sewa->DataSewa();
+
+    $this->load->view('layout/header');
+    $this->load->view('layout/sidebar');
+    $this->load->view('v_master/datasewaview', $dt);
+    $this->load->view('layout/footer');
+}
+
+public function verifikasi($kode_sewa)
+{
+    $sewa = $this->load->model('m_shop/Sewa_M');
+    $hasil = $sewa->VerifikasiSewa($kode_sewa);
+
+    if ($hasil) {
+        echo "<script>
+            alert('Transaksi berhasil diverifikasi!');
+            window.location.href = '" .
+            base_url('Sewa_C/data_sewa') . "';
+        </script>";
+    } else {
+        echo "<script>
+            alert('Transaksi gagal diverifikasi!');
+            window.location.href = '" .
+            base_url('Sewa_C/data_sewa') . "';
+        </script>";
+    }
+}
+
+
+public function batal_verifikasi($kode_sewa)
+{
+    $sewa = $this->load->model('m_shop/Sewa_M');
+    $hasil = $sewa->BatalVerifikasiSewa($kode_sewa);
+
+    if ($hasil) {
+        echo "<script>
+            alert('Verifikasi transaksi berhasil dibatalkan!');
+            window.location.href = '" .
+            base_url('Sewa_C/data_sewa') . "';
+        </script>";
+    } else {
+        echo "<script>
+            alert('Gagal membatalkan verifikasi transaksi!');
+            window.location.href = '" .
+            base_url('Sewa_C/data_sewa') . "';
+        </script>";
+    }
+}
+
+
 }

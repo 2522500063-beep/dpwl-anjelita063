@@ -208,4 +208,81 @@ public function ajukantransaksi($kode_sewa)
     return $hasil;
 }
 
+public function DataSewa()
+{
+    $sql = $this->db->prepare(
+        "SELECT
+            sewa.kode_sewa,
+            sewa.tgl_mulai,
+            sewa.tgl_selesai,
+            sewa.wkt_ambil,
+            sewa.status_sewa,
+            sewa.user_plg,
+            penyewa.nm_lngkp063,
+            penyewa.no_hp063,
+            GROUP_CONCAT(
+                CONCAT(mobil.no_plat, ' - ', mobil.nm_mobil)
+                SEPARATOR ', '
+            ) AS mobil_disewa
+        FROM sewa
+        INNER JOIN penyewa
+            ON sewa.user_plg = penyewa.user_plg063
+        INNER JOIN pilih
+            ON sewa.kode_sewa = pilih.kode_sewa
+        INNER JOIN mobil
+            ON pilih.no_plat = mobil.no_plat
+        WHERE sewa.status_sewa != 'Keranjang'
+        GROUP BY
+            sewa.kode_sewa,
+            sewa.tgl_mulai,
+            sewa.tgl_selesai,
+            sewa.wkt_ambil,
+            sewa.status_sewa,
+            sewa.user_plg,
+            penyewa.nm_lngkp063,
+            penyewa.no_hp063
+        ORDER BY sewa.kode_sewa DESC"
+    );
+
+    $sql->execute();
+
+    $hasil = $sql->get_result();
+
+    return $hasil->fetch_all(MYSQLI_ASSOC);
+}
+
+public function VerifikasiSewa($kode_sewa)
+{
+    $sql = $this->db->prepare(
+        "UPDATE sewa
+        SET status_sewa = 'Verifikasi'
+        WHERE kode_sewa = ?
+        AND status_sewa = 'diajukan'"
+    );
+
+    $sql->bind_param("s", $kode_sewa);
+    $hasil = $sql->execute();
+    $sql->close();
+
+    return $hasil;
+}
+
+
+public function BatalVerifikasiSewa($kode_sewa)
+{
+    $sql = $this->db->prepare(
+        "UPDATE sewa
+        SET status_sewa = 'diajukan'
+        WHERE kode_sewa = ?
+        AND status_sewa = 'Verifikasi'"
+    );
+
+    $sql->bind_param("s", $kode_sewa);
+    $hasil = $sql->execute();
+    $sql->close();
+
+    return $hasil;
+}
+
+
 }
